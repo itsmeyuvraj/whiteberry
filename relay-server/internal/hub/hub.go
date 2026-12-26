@@ -78,6 +78,7 @@ func (h *Hub) handleHealth(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"status":      "ok",
 		"service":     "whiteberry-relay",
+		"storage":     h.store.BackendName(),
 		"version":     protocol.ProtocolVersion,
 		"online":      h.OnlineCount(),
 		"identities":  identities,
@@ -243,6 +244,24 @@ func (h *Hub) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 
 	// Notify contacts that this PIN is now online.
 	h.broadcastPresence(rec, true)
+
+	// Keep WebSocket sessions alive across Cloud Run / load balancer idle timeouts.
+	doneKeepalive := make(chan struct{})
+	defer close(doneKeepalive)
+	go func() {
+		ticker := time.NewTicker(45 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-doneKeepalive:
+				return
+			case <-ticker.C:
+				if err := conn.WriteFrame(ws.OpPing, nil, false); err != nil {
+					return
+				}
+			}
+		}
+	}()
 
 	// Step 3: Read & route frames.
 	for {

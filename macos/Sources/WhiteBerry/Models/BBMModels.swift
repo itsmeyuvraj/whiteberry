@@ -413,7 +413,7 @@ public struct AppSettings: Codable, Sendable {
     public var allowKeyRotationFlag: Bool
 
     public static let `default` = AppSettings(
-        relayURL: "ws://localhost:8443/ws",
+        relayURL: "wss://whiteberry-relay-ioeoaguvfq-as.a.run.app/ws",
         relayEnabled: true,
         lanDiscoveryEnabled: true,
         soundEffectsEnabled: true,

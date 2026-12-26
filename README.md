@@ -32,13 +32,20 @@ A native **Apple Silicon (arm64)** macOS messaging app built in classic **BlackB
 
 ## Quick Start
 
-### 1. Run the Go WebSocket Relay Server (works on macOS & Linux)
+### 1. Live Google Cloud Run Relay (Pre-Configured)
+
+WhiteBerry's relay server is deployed on **Google Cloud Run** (`asia-southeast1`) backed by **Firestore Enterprise** (`whiteberry-db`) for persistent TOFU PIN bindings, offline queues, channels, and small encrypted blobs:
+
+- **WebSocket URL (default in macOS app)**: `wss://whiteberry-relay-ioeoaguvfq-as.a.run.app/ws`
+- **Health endpoint**: `https://whiteberry-relay-ioeoaguvfq-as.a.run.app/health`
+
+To run your own local relay instead (or switch back in **Settings → Relay URL**):
 
 ```bash
 ./scripts/run-relay.sh
 ```
 
-Or with Docker:
+Or deploy your own copy with Docker:
 
 ```bash
 docker build -t whiteberry-relay ./relay-server

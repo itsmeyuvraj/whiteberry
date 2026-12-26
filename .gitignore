@@ -9,6 +9,7 @@ macos/.swiftpm/
 # Go relay runtime data & binaries
 relay-server/data/
 relay-server/bbm-relay
+relay-server/server
 *.tmp
 
 # Local scratch & env files

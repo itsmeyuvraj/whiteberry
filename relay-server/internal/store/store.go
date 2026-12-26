@@ -2,10 +2,12 @@ package store
 
 import (
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"sync"
@@ -47,23 +49,30 @@ type ChannelRecord struct {
 }
 
 type PersistedState struct {
-	Identities map[string]*IdentityRecord        `json:"identities"`
-	Queues     map[string][]protocol.WireFrame   `json:"queues"`
-	Channels   map[string]*ChannelRecord         `json:"channels"`
-	Contacts   map[string]map[string]bool        `json:"contacts"` // ownerPIN -> peerPIN -> true
+	Identities map[string]*IdentityRecord      `json:"identities"`
+	Queues     map[string][]protocol.WireFrame `json:"queues"`
+	Channels   map[string]*ChannelRecord       `json:"channels"`
+	Contacts   map[string]map[string]bool      `json:"contacts"` // ownerPIN -> peerPIN -> true
 }
 
 // Store provides thread-safe persistent storage for PIN bindings, offline queues, channels, and encrypted blobs.
+// When configured with a FirestoreConfig (e.g. on Google Cloud Run), state hydrates on startup and writes through
+// to Firestore Enterprise collections; otherwise it persists atomically to dataDir/state.json.
 type Store struct {
-	mu                sync.RWMutex
-	dataDir           string
-	statePath         string
-	blobDir           string
-	allowKeyRotation  bool
-	state             PersistedState
+	mu               sync.RWMutex
+	dataDir          string
+	statePath        string
+	blobDir          string
+	allowKeyRotation bool
+	fs               *firestoreClient
+	state            PersistedState
 }
 
 func New(dataDir string, allowKeyRotation bool) (*Store, error) {
+	return NewWithFirestore(dataDir, allowKeyRotation, nil)
+}
+
+func NewWithFirestore(dataDir string, allowKeyRotation bool, fsCfg *FirestoreConfig) (*Store, error) {
 	blobDir := filepath.Join(dataDir, "blobs")
 	if err := os.MkdirAll(blobDir, 0o700); err != nil {
 		return nil, fmt.Errorf("create blob dir: %w", err)
@@ -80,10 +89,76 @@ func New(dataDir string, allowKeyRotation bool) (*Store, error) {
 			Contacts:   make(map[string]map[string]bool),
 		},
 	}
+	if fsCfg != nil && fsCfg.ProjectID != "" && fsCfg.DatabaseID != "" {
+		client, err := newFirestoreClient(*fsCfg)
+		if err != nil {
+			return nil, fmt.Errorf("init firestore client: %w", err)
+		}
+		s.fs = client
+		if err := s.hydrateFromFirestore(); err != nil {
+			return nil, fmt.Errorf("hydrate from firestore: %w", err)
+		}
+		return s, nil
+	}
 	if err := s.loadLocked(); err != nil {
 		return nil, err
 	}
 	return s, nil
+}
+
+// BackendName reports which persistence backend is active ("firestore" or "local").
+func (s *Store) BackendName() string {
+	if s.fs != nil {
+		return "firestore"
+	}
+	return "local"
+}
+
+func (s *Store) hydrateFromFirestore() error {
+	identDocs, err := s.fs.listJSONDocs("wb_identities")
+	if err != nil {
+		return err
+	}
+	for id, raw := range identDocs {
+		var rec IdentityRecord
+		if err := json.Unmarshal([]byte(raw), &rec); err == nil {
+			s.state.Identities[id] = &rec
+		}
+	}
+
+	queueDocs, err := s.fs.listJSONDocs("wb_queues")
+	if err != nil {
+		return err
+	}
+	for id, raw := range queueDocs {
+		var q []protocol.WireFrame
+		if err := json.Unmarshal([]byte(raw), &q); err == nil && len(q) > 0 {
+			s.state.Queues[id] = q
+		}
+	}
+
+	channelDocs, err := s.fs.listJSONDocs("wb_channels")
+	if err != nil {
+		return err
+	}
+	for id, raw := range channelDocs {
+		var ch ChannelRecord
+		if err := json.Unmarshal([]byte(raw), &ch); err == nil {
+			s.state.Channels[id] = &ch
+		}
+	}
+
+	contactDocs, err := s.fs.listJSONDocs("wb_contacts")
+	if err != nil {
+		return err
+	}
+	for id, raw := range contactDocs {
+		var m map[string]bool
+		if err := json.Unmarshal([]byte(raw), &m); err == nil {
+			s.state.Contacts[id] = m
+		}
+	}
+	return nil
 }
 
 func (s *Store) loadLocked() error {
@@ -113,6 +188,9 @@ func (s *Store) loadLocked() error {
 }
 
 func (s *Store) saveLocked() error {
+	if s.fs != nil {
+		return nil // Firestore backend uses per-document write-through helpers.
+	}
 	data, err := json.MarshalIndent(s.state, "", "  ")
 	if err != nil {
 		return err
@@ -122,6 +200,24 @@ func (s *Store) saveLocked() error {
 		return err
 	}
 	return os.Rename(tmp, s.statePath)
+}
+
+func (s *Store) fsWrite(collection, docID string, v any) {
+	if s.fs == nil {
+		return
+	}
+	if err := s.fs.putJSONDoc(collection, docID, v); err != nil {
+		log.Printf("[store] firestore write %s/%s failed: %v", collection, docID, err)
+	}
+}
+
+func (s *Store) fsDelete(collection, docID string) {
+	if s.fs == nil {
+		return
+	}
+	if err := s.fs.deleteDoc(collection, docID); err != nil {
+		log.Printf("[store] firestore delete %s/%s failed: %v", collection, docID, err)
+	}
 }
 
 // RegisterOrVerify binds a hardware PIN to its Ed25519 signing key on first use (TOFU)
@@ -178,6 +274,7 @@ func (s *Store) RegisterOrVerify(auth protocol.AuthResponsePayload) (*IdentityRe
 		return nil, err
 	}
 	cp := *rec
+	s.fsWrite("wb_identities", cp.PIN, &cp)
 	return &cp, nil
 }
 
@@ -201,6 +298,7 @@ func (s *Store) UpdateProfile(pin string, p protocol.PresencePayload) (*Identity
 	rec.LastSeen = time.Now().UnixMilli()
 	_ = s.saveLocked()
 	cp := *rec
+	s.fsWrite("wb_identities", cp.PIN, &cp)
 	return &cp, nil
 }
 
@@ -210,6 +308,8 @@ func (s *Store) TouchLastSeen(pin string) {
 	if rec, ok := s.state.Identities[pin]; ok {
 		rec.LastSeen = time.Now().UnixMilli()
 		_ = s.saveLocked()
+		cp := *rec
+		s.fsWrite("wb_identities", cp.PIN, &cp)
 	}
 }
 
@@ -236,6 +336,8 @@ func (s *Store) AddContactLink(a, b string) {
 	s.state.Contacts[a][b] = true
 	s.state.Contacts[b][a] = true
 	_ = s.saveLocked()
+	s.fsWrite("wb_contacts", a, s.state.Contacts[a])
+	s.fsWrite("wb_contacts", b, s.state.Contacts[b])
 }
 
 func (s *Store) GetContacts(pin string) []string {
@@ -259,6 +361,7 @@ func (s *Store) EnqueueFrame(toPIN string, frame protocol.WireFrame) {
 	}
 	s.state.Queues[toPIN] = q
 	_ = s.saveLocked()
+	s.fsWrite("wb_queues", toPIN, q)
 }
 
 func (s *Store) DrainQueue(pin string) []protocol.WireFrame {
@@ -272,6 +375,7 @@ func (s *Store) DrainQueue(pin string) []protocol.WireFrame {
 	copy(out, q)
 	delete(s.state.Queues, pin)
 	_ = s.saveLocked()
+	s.fsDelete("wb_queues", pin)
 	return out
 }
 
@@ -292,6 +396,7 @@ func (s *Store) UpsertChannel(channelPIN, name, ownerPIN string) {
 		ch.Name = name
 	}
 	_ = s.saveLocked()
+	s.fsWrite("wb_channels", channelPIN, ch)
 }
 
 func (s *Store) SetChannelSubscription(channelPIN, subscriberPIN string, subscribe bool) {
@@ -307,6 +412,7 @@ func (s *Store) SetChannelSubscription(channelPIN, subscriberPIN string, subscri
 		delete(ch.Subscribers, subscriberPIN)
 	}
 	_ = s.saveLocked()
+	s.fsWrite("wb_channels", channelPIN, ch)
 }
 
 func (s *Store) GetChannelSubscribers(channelPIN string) []string {
@@ -332,6 +438,21 @@ func (s *Store) SaveBlob(data []byte) (string, error) {
 		return "", err
 	}
 	id := hex.EncodeToString(idBytes)
+
+	// Persist small encrypted blobs (voice notes, compact images) in Firestore so they survive Cloud Run restarts.
+	if s.fs != nil && len(data) <= maxFirestoreBlobBytes {
+		blobDoc := struct {
+			DataB64 string `json:"data_b64"`
+			Size    int    `json:"size"`
+		}{
+			DataB64: base64.StdEncoding.EncodeToString(data),
+			Size:    len(data),
+		}
+		if err := s.fs.putJSONDoc("wb_blobs", id, blobDoc); err == nil {
+			return id, nil
+		}
+	}
+
 	path := filepath.Join(s.blobDir, id)
 	if err := os.WriteFile(path, data, 0o600); err != nil {
 		return "", err
@@ -345,6 +466,14 @@ func (s *Store) LoadBlob(id string) ([]byte, error) {
 	}
 	if _, err := hex.DecodeString(id); err != nil {
 		return nil, ErrBlobNotFound
+	}
+	if s.fs != nil {
+		var blobDoc struct {
+			DataB64 string `json:"data_b64"`
+		}
+		if err := s.fs.getJSONDoc("wb_blobs", id, &blobDoc); err == nil && blobDoc.DataB64 != "" {
+			return base64.StdEncoding.DecodeString(blobDoc.DataB64)
+		}
 	}
 	data, err := os.ReadFile(filepath.Join(s.blobDir, id))
 	if errors.Is(err, os.ErrNotExist) {

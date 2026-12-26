@@ -1,0 +1,22 @@
+# Only upload the pre-compiled static Linux amd64 binary (`server`) and `Procfile`.
+.git/
+.env*
+.venv/
+venv/
+__pycache__/
+*.pyc
+.next/cache/
+node_modules/.cache/
+.cache/
+.turbo/
+coverage/
+*.map
+*.d.ts
+*.tsbuildinfo
+data/
+cmd/
+internal/
+go.mod
+Dockerfile
+*.tmp
+*.log
