@@ -36,8 +36,9 @@ A native **Apple Silicon (arm64)** macOS messaging app built in classic **BlackB
 
 WhiteBerry's relay server is deployed on **Google Cloud Run** (`asia-southeast1`) backed by **Firestore Enterprise** (`whiteberry-db`) for persistent TOFU PIN bindings, offline queues, channels, and small encrypted blobs:
 
-- **WebSocket URL (default in macOS app)**: `wss://whiteberry-relay-ioeoaguvfq-as.a.run.app/ws`
-- **Health endpoint**: `https://whiteberry-relay-ioeoaguvfq-as.a.run.app/health`
+- **WebSocket URL (default in macOS app)**: `wss://whiteberry-relay.cloud.run/ws`
+- **Health endpoint**: `https://whiteberry-relay.cloud.run/health`
+- **Default `.run.app` URL (always active)**: `https://whiteberry-relay-ioeoaguvfq-as.a.run.app`
 
 To run your own local relay instead (or switch back in **Settings → Relay URL**):
 
