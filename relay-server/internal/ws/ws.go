@@ -89,7 +89,7 @@ func Dial(rawURL string, key string) (*Conn, error) {
 		return nil, err
 	}
 	if key == "" {
-		key = base64.StdEncoding.EncodeToString([]byte("bbmsilicon16byte"))
+		key = base64.StdEncoding.EncodeToString([]byte("whiteberry16byte"))
 	}
 	req := fmt.Sprintf("GET %s HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n",
 		path, hostPort, key)

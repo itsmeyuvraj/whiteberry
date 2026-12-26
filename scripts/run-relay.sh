@@ -7,5 +7,5 @@ cd "${ROOT_DIR}/relay-server"
 ADDR="${BBM_RELAY_ADDR:-:8443}"
 DATA_DIR="${BBM_RELAY_DATA_DIR:-${ROOT_DIR}/relay-server/data}"
 
-echo "==> Starting BBM Silicon WebSocket Relay on ${ADDR} (data=${DATA_DIR})"
+echo "==> Starting WhiteBerry WebSocket Relay on ${ADDR} (data=${DATA_DIR})"
 exec go run ./cmd/server -addr "${ADDR}" -data-dir "${DATA_DIR}" "$@"

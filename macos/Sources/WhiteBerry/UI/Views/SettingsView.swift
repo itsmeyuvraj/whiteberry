@@ -17,7 +17,7 @@ public struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Dual Transport (LAN + WebSocket Relay)")
                         .font(.headline).foregroundStyle(BB10Theme.electricBlue)
-                    Toggle("Enable Bonjour LAN Peer-to-Peer (_bbmsilicon._tcp)", isOn: $draft.lanDiscoveryEnabled)
+                    Toggle("Enable Bonjour LAN Peer-to-Peer (_whiteberry._tcp)", isOn: $draft.lanDiscoveryEnabled)
                     Toggle("Enable WebSocket Relay Server (internet + offline queue)", isOn: $draft.relayEnabled)
                     TextField("Relay URL (ws:// or wss://)", text: $draft.relayURL)
                         .textFieldStyle(.plain)
@@ -55,7 +55,7 @@ public struct SettingsView: View {
                     Button("Export Local Backup (JSON)") {
                         guard let data = store.exportBackupData() else { return }
                         let panel = NSSavePanel()
-                        panel.nameFieldStringValue = "bbm-silicon-backup-\(store.hardwareIdentity.pin).json"
+                        panel.nameFieldStringValue = "whiteberry-backup-\(store.hardwareIdentity.pin).json"
                         if panel.runModal() == .OK, let url = panel.url {
                             try? data.write(to: url)
                             store.showBanner("Backup exported successfully")

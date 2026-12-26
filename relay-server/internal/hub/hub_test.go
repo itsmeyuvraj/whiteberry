@@ -17,10 +17,10 @@ import (
 	"testing"
 	"time"
 
-	"bbmsilicon/relay/internal/identity"
-	"bbmsilicon/relay/internal/protocol"
-	"bbmsilicon/relay/internal/store"
-	"bbmsilicon/relay/internal/ws"
+	"whiteberry/relay/internal/identity"
+	"whiteberry/relay/internal/protocol"
+	"whiteberry/relay/internal/store"
+	"whiteberry/relay/internal/ws"
 )
 
 type testClient struct {
@@ -74,7 +74,7 @@ func (tc *testClient) connectAndAuth(t *testing.T, srvURL string, expectErrCode 
 		Payload: protocol.MustMarshalPayload(protocol.AuthResponsePayload{
 			PIN:             tc.pin,
 			DisplayName:     tc.name,
-			StatusMessage:   "Testing BBM Silicon",
+			StatusMessage:   "Testing WhiteBerry",
 			Availability:    "available",
 			SigningPubKey:   base64.StdEncoding.EncodeToString(tc.pub),
 			AgreementPubKey: base64.StdEncoding.EncodeToString(tc.pub),

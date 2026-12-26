@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"bbmsilicon/relay/internal/protocol"
+	"whiteberry/relay/internal/protocol"
 )
 
 const (

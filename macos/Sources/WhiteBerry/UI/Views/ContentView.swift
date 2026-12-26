@@ -91,7 +91,7 @@ public struct ContentView: View {
             HStack(spacing: 7) {
                 Text("🫐")
                     .font(.system(size: 15))
-                Text("BBM SILICON")
+                Text("WHITEBERRY")
                     .font(.system(size: 12.5, weight: .black, design: .rounded))
                     .tracking(1.1)
                     .foregroundStyle(BB10Theme.textPrimary)

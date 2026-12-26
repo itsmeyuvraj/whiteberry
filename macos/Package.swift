@@ -2,17 +2,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "BBMSilicon",
+    name: "WhiteBerry",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .executable(name: "BBMSilicon", targets: ["BBMSilicon"])
+        .executable(name: "WhiteBerry", targets: ["WhiteBerry"])
     ],
     targets: [
         .executableTarget(
-            name: "BBMSilicon",
-            path: "Sources/BBMSilicon",
+            name: "WhiteBerry",
+            path: "Sources/WhiteBerry",
             linkerSettings: [
                 .linkedFramework("IOKit"),
                 .linkedFramework("CryptoKit"),

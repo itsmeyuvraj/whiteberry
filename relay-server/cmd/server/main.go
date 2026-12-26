@@ -10,8 +10,8 @@ import (
 	"syscall"
 	"time"
 
-	"bbmsilicon/relay/internal/hub"
-	"bbmsilicon/relay/internal/store"
+	"whiteberry/relay/internal/hub"
+	"whiteberry/relay/internal/store"
 )
 
 func main() {
@@ -46,7 +46,7 @@ func main() {
 		_ = srv.Shutdown(ctx)
 	}()
 
-	logger.Printf("BBM Silicon Relay listening on %s (data=%s, key_rotation=%v)", *addr, *dataDir, *allowRotation)
+	logger.Printf("WhiteBerry Relay listening on %s (data=%s, key_rotation=%v)", *addr, *dataDir, *allowRotation)
 	if *tlsCert != "" && *tlsKey != "" {
 		if err := srv.ListenAndServeTLS(*tlsCert, *tlsKey); err != nil && err != http.ErrServerClosed {
 			logger.Fatalf("server failed: %v", err)

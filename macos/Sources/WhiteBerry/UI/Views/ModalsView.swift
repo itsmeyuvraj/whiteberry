@@ -7,7 +7,7 @@ public struct AddContactSheet: View {
     @EnvironmentObject var store: BBMStore
     @Environment(\.dismiss) var dismiss
     @State private var targetPIN = ""
-    @State private var greeting = "Hey! Add my BBM Silicon PIN."
+    @State private var greeting = "Hey! Add my WhiteBerry PIN."
     @State private var category = "Contacts"
 
     public var body: some View {
@@ -30,7 +30,7 @@ public struct AddContactSheet: View {
             }
 
             HStack {
-                TextField("8-character PIN (e.g. 5392A46B)", text: $targetPIN)
+                TextField("8-character PIN (e.g. 7DEABFC4)", text: $targetPIN)
                     .textFieldStyle(.plain)
                     .font(.system(size: 14, weight: .bold, design: .monospaced))
                     .padding(10)

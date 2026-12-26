@@ -5,10 +5,10 @@ import Security
 /// Manages the device's persistent Ed25519 signing key, X25519 key-agreement key,
 /// optional Secure Enclave P-256 hardware-binding attestation, and E2EE AES-256-GCM envelopes.
 public final class CryptoEngine: @unchecked Sendable {
-    private static let signingKeyAccount = "com.bbmsilicon.identity.ed25519"
-    private static let agreementKeyAccount = "com.bbmsilicon.identity.x25519"
-    private static let enclaveKeyAccount = "com.bbmsilicon.identity.secure_enclave_p256"
-    private static let serviceName = "BBMSiliconIdentity"
+    private static let signingKeyAccount = "com.whiteberry.identity.ed25519"
+    private static let agreementKeyAccount = "com.whiteberry.identity.x25519"
+    private static let enclaveKeyAccount = "com.whiteberry.identity.secure_enclave_p256"
+    private static let serviceName = "WhiteBerryIdentity"
 
     public let signingPrivateKey: Curve25519.Signing.PrivateKey
     public let agreementPrivateKey: Curve25519.KeyAgreement.PrivateKey
@@ -87,7 +87,7 @@ public final class CryptoEngine: @unchecked Sendable {
         let sharedSecret = try agreementPrivateKey.sharedSecretFromKeyAgreement(with: recipientPub)
 
         let salt = Self.randomBytes(count: 16)
-        let info = Data("BBM-SILICON-E2EE-v1|\(senderPIN)|\(recipientPIN)|\(messageID)".utf8)
+        let info = Data("WHITEBERRY-E2EE-v1|\(senderPIN)|\(recipientPIN)|\(messageID)".utf8)
         let symmetricKey = sharedSecret.hkdfDerivedSymmetricKey(
             using: SHA256.self,
             salt: salt,
@@ -137,7 +137,7 @@ public final class CryptoEngine: @unchecked Sendable {
 
         let agreePub = try Curve25519.KeyAgreement.PublicKey(rawRepresentation: agreePubData)
         let sharedSecret = try agreementPrivateKey.sharedSecretFromKeyAgreement(with: agreePub)
-        let info = Data("BBM-SILICON-E2EE-v1|\(senderPIN)|\(recipientPIN)|\(messageID)".utf8)
+        let info = Data("WHITEBERRY-E2EE-v1|\(senderPIN)|\(recipientPIN)|\(messageID)".utf8)
         let symmetricKey = sharedSecret.hkdfDerivedSymmetricKey(
             using: SHA256.self,
             salt: salt,

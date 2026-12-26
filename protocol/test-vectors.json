@@ -1,28 +1,28 @@
 {
   "version": 1,
-  "salt": "BBM-SILICON-SALT-2026-V1",
-  "info": "BBM-SILICON-PIN-v1",
+  "salt": "WHITEBERRY-SALT-2026-V1",
+  "info": "WHITEBERRY-PIN-v1",
   "vectors": [
     {
       "name": "apple_silicon_mbp_m3",
       "raw_hardware_id": "C02YW1ABMD6R",
       "canonical_hardware_id": "C02YW1ABMD6R",
-      "expected_pin": "5392A46B",
-      "expected_fingerprint": "5392A46B2D1D11B8A67D389A930BB3F8"
+      "expected_pin": "7DEABFC4",
+      "expected_fingerprint": "7DEABFC4ED8AE51A3C1B08543B8AFEF0"
     },
     {
       "name": "apple_silicon_studio_m2_whitespace",
       "raw_hardware_id": "  f2lxy9k3m1q0 \n",
       "canonical_hardware_id": "F2LXY9K3M1Q0",
-      "expected_pin": "91DA0194",
-      "expected_fingerprint": "91DA0194AE28B17B8D666B6EE655A45D"
+      "expected_pin": "07EB0B98",
+      "expected_fingerprint": "07EB0B983E0A224C2D005E123AE4D582"
     },
     {
       "name": "apple_silicon_uuid_fallback",
       "raw_hardware_id": "e7f4a21b-9c3d-4e5f-8a1b-2c3d4e5f6a7b",
       "canonical_hardware_id": "E7F4A21B-9C3D-4E5F-8A1B-2C3D4E5F6A7B",
-      "expected_pin": "FD7F5FB8",
-      "expected_fingerprint": "FD7F5FB82A42C741130BBF21D0AE9719"
+      "expected_pin": "996E38AB",
+      "expected_fingerprint": "996E38AB9E2338576A919460B2B21D2A"
     }
   ]
 }

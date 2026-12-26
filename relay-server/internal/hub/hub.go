@@ -13,10 +13,10 @@ import (
 	"sync"
 	"time"
 
-	"bbmsilicon/relay/internal/identity"
-	"bbmsilicon/relay/internal/protocol"
-	"bbmsilicon/relay/internal/store"
-	"bbmsilicon/relay/internal/ws"
+	"whiteberry/relay/internal/identity"
+	"whiteberry/relay/internal/protocol"
+	"whiteberry/relay/internal/store"
+	"whiteberry/relay/internal/ws"
 )
 
 const (
@@ -77,7 +77,7 @@ func (h *Hub) handleHealth(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"status":      "ok",
-		"service":     "bbm-silicon-relay",
+		"service":     "whiteberry-relay",
 		"version":     protocol.ProtocolVersion,
 		"online":      h.OnlineCount(),
 		"identities":  identities,

@@ -7,8 +7,8 @@ import IOKit
 /// The raw `IOPlatformSerialNumber` and `IOPlatformUUID` never leave the device.
 /// Only the HKDF-SHA256-derived 8-character uppercase hexadecimal BBM PIN is broadcast.
 public struct HardwareIdentity: Sendable, Equatable {
-    public static let pinSalt = "BBM-SILICON-SALT-2026-V1"
-    public static let pinInfo = "BBM-SILICON-PIN-v1"
+    public static let pinSalt = "WHITEBERRY-SALT-2026-V1"
+    public static let pinInfo = "WHITEBERRY-PIN-v1"
 
     /// Immutable 8-character uppercase hex BBM PIN (e.g. "5392A46B").
     public let pin: String

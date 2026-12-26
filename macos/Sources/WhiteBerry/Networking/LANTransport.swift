@@ -1,11 +1,11 @@
 import Foundation
 import Network
 
-/// Peer-to-peer local network transport powered by Apple `Network.framework` Bonjour (`_bbmsilicon._tcp`).
+/// Peer-to-peer local network transport powered by Apple `Network.framework` Bonjour (`_whiteberry._tcp`).
 /// Enables instant, serverless messaging between Apple Silicon Macs on the same LAN/Wi-Fi.
 @MainActor
 public final class LANTransport {
-    public static let serviceType = "_bbmsilicon._tcp"
+    public static let serviceType = "_whiteberry._tcp"
 
     public var onFrameReceived: ((WireFrame, Bool) -> Void)?
     public var onPeersChanged: (([String: String]) -> Void)? // [PIN: displayName]
@@ -18,7 +18,7 @@ public final class LANTransport {
     private var connections: [String: NWConnection] = [:] // peerPIN -> connection
     private var discoveredPeers: [String: String] = [:] // peerPIN -> displayName
     private var pendingBuffers: [ObjectIdentifier: Data] = [:]
-    private let queue = DispatchQueue(label: "com.bbmsilicon.lan", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.whiteberry.lan", qos: .userInitiated)
     private var isRunning = false
 
     public init(identity: HardwareIdentity, crypto: CryptoEngine, displayNameProvider: @escaping () -> String) {

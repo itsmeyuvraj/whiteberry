@@ -1,3 +1,3 @@
-module bbmsilicon/relay
+module whiteberry/relay
 
 go 1.24

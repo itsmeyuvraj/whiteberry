@@ -4,7 +4,7 @@ import "encoding/json"
 
 const ProtocolVersion = 1
 
-// Frame types matching macos/Sources/BBMSilicon/Models/WireProtocol.swift exactly.
+// Frame types matching macos/Sources/WhiteBerry/Models/WireProtocol.swift exactly.
 const (
 	TypeAuthChallenge    = "auth_challenge"
 	TypeAuthResponse     = "auth_response"

@@ -2,11 +2,11 @@ import SwiftUI
 import AppKit
 
 @main
-struct BBMSiliconApp: App {
+struct WhiteBerryApp: App {
     @StateObject private var store = BBMStore()
 
     var body: some Scene {
-        WindowGroup("BBM Silicon") {
+        WindowGroup("WhiteBerry") {
             ContentView()
                 .environmentObject(store)
                 .preferredColorScheme(.dark)
@@ -53,7 +53,7 @@ struct BBMSiliconApp: App {
                 }
             }
             Divider()
-            Button("Quit BBM Silicon") { NSApp.terminate(nil) }
+            Button("Quit WhiteBerry") { NSApp.terminate(nil) }
         } label: {
             Label {
                 Text(store.totalUnreadCount > 0 ? "BBM (\(store.totalUnreadCount))" : "BBM")

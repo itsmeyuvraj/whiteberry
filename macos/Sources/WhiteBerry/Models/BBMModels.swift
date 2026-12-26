@@ -41,7 +41,7 @@ public struct UserProfile: Codable, Sendable, Equatable {
 
     public init(
         displayName: String = "Mac User",
-        statusMessage: String = "On BBM Silicon",
+        statusMessage: String = "On WhiteBerry",
         availability: Availability = .available,
         nowPlaying: String = "",
         shareMusicEnabled: Bool = false,

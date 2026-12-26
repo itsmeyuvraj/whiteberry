@@ -15,12 +15,12 @@ cd "${MACOS_DIR}"
 if command -v xcodegen >/dev/null 2>&1; then
   echo "==> Generating Xcode project via XcodeGen..."
   xcodegen generate
-  echo "==> Building BBM Silicon.app for arm64..."
-  xcodebuild -project BBMSilicon.xcodeproj -scheme BBMSilicon -configuration Release -arch arm64 build
-  echo "==> Done! Open BBMSilicon.xcodeproj in Xcode to sign and run."
+  echo "==> Building WhiteBerry.app for arm64..."
+  xcodebuild -project WhiteBerry.xcodeproj -scheme WhiteBerry -configuration Release -arch arm64 build
+  echo "==> Done! Open WhiteBerry.xcodeproj in Xcode to sign and run."
 else
   echo "==> Building Swift Package (arm64 release)..."
   swift build -c release --arch arm64
-  echo "==> Built binary at ${MACOS_DIR}/.build/arm64-apple-macosx/release/BBMSilicon"
+  echo "==> Built binary at ${MACOS_DIR}/.build/arm64-apple-macosx/release/WhiteBerry"
   echo "Tip: install xcodegen ('brew install xcodegen') for a full .app bundle with entitlements & Bonjour Info.plist."
 fi

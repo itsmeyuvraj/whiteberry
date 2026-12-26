@@ -1328,7 +1328,7 @@ public final class BBMStore: ObservableObject {
 
     private func seedWelcomeData() {
         let maya = BBMContact(
-            pin: "5392A46B",
+            pin: "7DEABFC4",
             displayName: "Maya Lin",
             statusMessage: "Testing M4 Max compile times ⚡",
             category: "Work",
@@ -1340,7 +1340,7 @@ public final class BBMStore: ObservableObject {
             isLANPeer: true
         )
         let rohan = BBMContact(
-            pin: "91DA0194",
+            pin: "07EB0B98",
             displayName: "Rohan Mehta",
             statusMessage: "On coffee break ☕",
             category: "Friends",
@@ -1349,7 +1349,7 @@ public final class BBMStore: ObservableObject {
             isOnline: true
         )
         let elena = BBMContact(
-            pin: "FD7F5FB8",
+            pin: "996E38AB",
             displayName: "Elena Park",
             statusMessage: "Shipping SwiftUI 6",
             category: "Friends",
@@ -1361,7 +1361,7 @@ public final class BBMStore: ObservableObject {
         contacts = [maya, rohan, elena]
 
         let sampleMsgs: [BBMMessage] = [
-            BBMMessage(threadID: maya.pin, senderPIN: maya.pin, isOutgoing: false, kind: .text, text: "Welcome to BBM Silicon! Your hardware PIN is locked to this Mac's logic board.", timestamp: Date().addingTimeInterval(-360), status: .read, viaLAN: true),
+            BBMMessage(threadID: maya.pin, senderPIN: maya.pin, isOutgoing: false, kind: .text, text: "Welcome to WhiteBerry! Your hardware PIN is locked to this Mac's logic board.", timestamp: Date().addingTimeInterval(-360), status: .read, viaLAN: true),
             BBMMessage(threadID: maya.pin, senderPIN: hardwareIdentity.pin, isOutgoing: true, kind: .text, text: "Love the classic D / R ticks and BB10 dark charcoal UI!", timestamp: Date().addingTimeInterval(-240), status: .read, viaLAN: true),
             BBMMessage(threadID: maya.pin, senderPIN: maya.pin, isOutgoing: false, kind: .text, text: "Try hitting PING!!! or sending a timed message below.", timestamp: Date().addingTimeInterval(-120), status: .delivered, timerSeconds: 15, viaLAN: true),
             BBMMessage(threadID: maya.pin, senderPIN: maya.pin, isOutgoing: false, kind: .ping, text: "PING!!!", timestamp: Date().addingTimeInterval(-60), status: .read, viaLAN: true)
@@ -1391,7 +1391,7 @@ public final class BBMStore: ObservableObject {
                 ])
             ],
             events: [
-                GroupEvent(id: "ev-1", title: "BBM Silicon Demo Night", location: "Local Wi-Fi / Relay", startsAt: Date().addingTimeInterval(86400 * 2), rsvpYes: [maya.pin, hardwareIdentity.pin], rsvpNo: [])
+                GroupEvent(id: "ev-1", title: "WhiteBerry Demo Night", location: "Local Wi-Fi / Relay", startsAt: Date().addingTimeInterval(86400 * 2), rsvpYes: [maya.pin, hardwareIdentity.pin], rsvpNo: [])
             ],
             createdAt: Date().addingTimeInterval(-86400)
         )
@@ -1401,7 +1401,7 @@ public final class BBMStore: ObservableObject {
         channels = [
             BBMChannel(
                 channelPIN: "C00A1B2C",
-                name: "BBM Silicon Official",
+                name: "WhiteBerry Official",
                 description: "Release notes, hardware PIN security deep dives, and Apple Silicon tips.",
                 ownerPIN: maya.pin,
                 category: "Technology",
@@ -1410,7 +1410,7 @@ public final class BBMStore: ObservableObject {
                 isSubscribed: true,
                 isOwner: false,
                 posts: [
-                    ChannelPost(id: "cp-1", channelPIN: "C00A1B2C", text: "Welcome to BBM Silicon 1.0! Your 8-character PIN is derived via HKDF-SHA256 from IOKit IOPlatformSerialNumber so it never changes—even after reinstalling the app.", likes: [maya.pin, rohan.pin], comments: [
+                    ChannelPost(id: "cp-1", channelPIN: "C00A1B2C", text: "Welcome to WhiteBerry 1.0! Your 8-character PIN is derived via HKDF-SHA256 from IOKit IOPlatformSerialNumber so it never changes—even after reinstalling the app.", likes: [maya.pin, rohan.pin], comments: [
                         ChannelComment(id: "cm-1", authorPIN: rohan.pin, authorName: "Rohan Mehta", text: "Ed25519 challenge-response stops PIN spoofing cold!", postedAt: Date().addingTimeInterval(-1800))
                     ], postedAt: Date().addingTimeInterval(-3600))
                 ]
@@ -1434,7 +1434,7 @@ public final class BBMStore: ObservableObject {
         feeds = [
             BBMFeedItem(id: "f1", actorPIN: maya.pin, actorName: maya.displayName, actorEmoji: maya.avatarEmoji, kind: .nowPlaying, content: "🎵 Midnight City — M83", likes: [rohan.pin], timestamp: Date().addingTimeInterval(-600)),
             BBMFeedItem(id: "f2", actorPIN: rohan.pin, actorName: rohan.displayName, actorEmoji: rohan.avatarEmoji, kind: .statusChange, content: "On coffee break ☕", likes: [], timestamp: Date().addingTimeInterval(-1800)),
-            BBMFeedItem(id: "f3", actorPIN: elena.pin, actorName: elena.displayName, actorEmoji: elena.avatarEmoji, kind: .contactAdded, content: "Joined BBM Silicon with immutable PIN FD7F5FB8", likes: [maya.pin], timestamp: Date().addingTimeInterval(-7200))
+            BBMFeedItem(id: "f3", actorPIN: elena.pin, actorName: elena.displayName, actorEmoji: elena.avatarEmoji, kind: .contactAdded, content: "Joined WhiteBerry with immutable PIN 996E38AB", likes: [maya.pin], timestamp: Date().addingTimeInterval(-7200))
         ]
     }
 }

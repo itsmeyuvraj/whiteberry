@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Static structural verifier for BBM Silicon Swift sources and cross-language protocol parity."""
+"""Static structural verifier for WhiteBerry Swift sources and cross-language protocol parity."""
 import json
 import pathlib
 import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SWIFT_DIR = ROOT / "macos" / "Sources" / "BBMSilicon"
+SWIFT_DIR = ROOT / "macos" / "Sources" / "WhiteBerry"
 GO_PROTO = ROOT / "relay-server" / "internal" / "protocol" / "messages.go"
 SWIFT_PROTO = SWIFT_DIR / "Models" / "WireProtocol.swift"
 VECTORS = ROOT / "protocol" / "test-vectors.json"

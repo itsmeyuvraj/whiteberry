@@ -13,8 +13,8 @@ import (
 
 const (
 	// PINSalt and PINInfo must match HardwareIdentity.swift and protocol/test-vectors.json exactly.
-	PINSalt = "BBM-SILICON-SALT-2026-V1"
-	PINInfo = "BBM-SILICON-PIN-v1"
+	PINSalt = "WHITEBERRY-SALT-2026-V1"
+	PINInfo = "WHITEBERRY-PIN-v1"
 )
 
 var (

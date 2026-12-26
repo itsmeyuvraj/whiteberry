@@ -18,11 +18,11 @@ public final class LocalDatabase: @unchecked Sendable {
     public let baseDirectory: URL
     public let mediaDirectory: URL
     private let stateURL: URL
-    private let ioQueue = DispatchQueue(label: "com.bbmsilicon.db", qos: .utility)
+    private let ioQueue = DispatchQueue(label: "com.whiteberry.db", qos: .utility)
 
     public init() {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        self.baseDirectory = appSupport.appendingPathComponent("BBMSilicon", isDirectory: true)
+        self.baseDirectory = appSupport.appendingPathComponent("WhiteBerry", isDirectory: true)
         self.mediaDirectory = baseDirectory.appendingPathComponent("Media", isDirectory: true)
         self.stateURL = baseDirectory.appendingPathComponent("bbm-state.json")
         try? FileManager.default.createDirectory(at: mediaDirectory, withIntermediateDirectories: true)

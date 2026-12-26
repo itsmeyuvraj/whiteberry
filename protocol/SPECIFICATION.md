@@ -1,16 +1,16 @@
-# BBM Silicon — Wire Protocol & Immutable Hardware PIN Specification (v1)
+# WhiteBerry — Wire Protocol & Immutable Hardware PIN Specification (v1)
 
 ## 1. Immutable Hardware PIN Identity
 
-On Apple Silicon Macs (`arm64`), BBM Silicon derives a permanent, reinstall-proof 8-character uppercase hexadecimal **BBM PIN** (e.g., `7A3F9C2E`) from hardware identifiers exposed by `IOKit`'s `IOPlatformExpertDevice` service:
+On Apple Silicon Macs (`arm64`), WhiteBerry derives a permanent, reinstall-proof 8-character uppercase hexadecimal **BBM PIN** (e.g., `7A3F9C2E`) from hardware identifiers exposed by `IOKit`'s `IOPlatformExpertDevice` service:
 
 1. **Primary Hardware Identifier**: `IOPlatformSerialNumber` (logic board serial, trimmed and uppercased). Survives both app reinstalls and full macOS erase/reinstalls on real Apple Silicon hardware.
 2. **Fallback Hardware Identifier**: `IOPlatformUUID` (used only when `IOPlatformSerialNumber` is absent or empty, e.g., in restricted VMs).
 3. **Privacy Rule**: The raw `IOPlatformSerialNumber` and `IOPlatformUUID` **MUST NEVER** leave the device or be sent to any relay server, peer, or log file.
 4. **Key Derivation Function (HKDF-SHA256)**:
    - `IKM` = UTF-8 bytes of `canonicalHardwareID` (trimmed, uppercased)
-   - `Salt` = UTF-8 bytes of `"BBM-SILICON-SALT-2026-V1"`
-   - `Info` = UTF-8 bytes of `"BBM-SILICON-PIN-v1"`
+   - `Salt` = UTF-8 bytes of `"WHITEBERRY-SALT-2026-V1"`
+   - `Info` = UTF-8 bytes of `"WHITEBERRY-PIN-v1"`
    - `PRK` = `HMAC-SHA256(key: Salt, message: IKM)`
    - `OKM` = `HMAC-SHA256(key: PRK, message: Info || 0x01)` (32 bytes)
    - **PIN**: First 4 bytes of `OKM`, formatted as 8 uppercase hex characters (`%02X%02X%02X%02X`).
@@ -26,7 +26,7 @@ All 1-on-1 message payloads, voice note keys, and file attachment keys are encry
 1. Sender derives shared secret: `S = X25519(senderPrivKey, recipientPubKey)`.
 2. Derive message key with `HKDF-SHA256`:
    - `Salt` = random 16-byte nonce salt (hex in envelope)
-   - `Info` = `"BBM-SILICON-E2EE-v1|" || senderPIN || "|" || recipientPIN || "|" || messageID`
+   - `Info` = `"WHITEBERRY-E2EE-v1|" || senderPIN || "|" || recipientPIN || "|" || messageID`
    - `K` = 32-byte symmetric key
 3. Encrypt JSON plaintext payload with **AES-256-GCM** (`12-byte nonce || ciphertext || 16-byte tag`).
 4. Sign canonical transcript `"BBM-SIG-v1|" || messageID || "|" || senderPIN || "|" || recipientPIN || "|" || timestampMs || "|" || ciphertextBase64` with sender's **Ed25519** private key.
@@ -38,7 +38,7 @@ Attachment blobs (images, voice notes, documents) are encrypted locally with a f
 
 Clients run both transports simultaneously via `TransportManager`:
 
-- **LAN Transport (Bonjour / `Network.framework`)**: Advertises `_bbmsilicon._tcp` with TXT records `pin`, `name`, `ver=1`. Frames are length-prefixed (`4-byte big-endian uint32` + UTF-8 JSON frame) over TCP with mutual Ed25519 challenge-response handshake. Preferred when a peer is reachable locally (sub-5ms delivery, zero internet required).
+- **LAN Transport (Bonjour / `Network.framework`)**: Advertises `_whiteberry._tcp` with TXT records `pin`, `name`, `ver=1`. Frames are length-prefixed (`4-byte big-endian uint32` + UTF-8 JSON frame) over TCP with mutual Ed25519 challenge-response handshake. Preferred when a peer is reachable locally (sub-5ms delivery, zero internet required).
 - **Relay Transport (WebSocket)**: Connects to `ws://` or `wss://` `/ws`. Supports internet delivery, presence broadcasts, **offline store-and-forward queue** (up to 500 messages / 30 days per PIN), group fanout, channel broadcasts, and encrypted blob relay (`POST /api/blobs`, `GET /api/blobs/{id}`).
 - **Deduplication**: Every frame carries a UUID `id`; clients deduplicate across LAN and Relay seamlessly.
 
