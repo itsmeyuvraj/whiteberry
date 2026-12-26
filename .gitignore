@@ -1,0 +1,17 @@
+# macOS & Xcode
+.DS_Store
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+macos/.build/
+macos/.swiftpm/
+
+# Go relay runtime data & binaries
+relay-server/data/
+relay-server/bbm-relay
+*.tmp
+
+# Local scratch & env files
+.env
+.env.*
+*.log
